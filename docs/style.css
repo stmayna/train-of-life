@@ -1,0 +1,113 @@
+:root { color-scheme: dark; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #0e0d20;
+  overflow: hidden;
+}
+
+body {
+  font-family: ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  color: #f7e7d3;
+  -webkit-font-smoothing: antialiased;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #0e0d20;
+}
+
+#veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 48%, rgba(5, 6, 20, 0.38) 100%);
+}
+
+.mark {
+  position: fixed;
+  top: max(26px, env(safe-area-inset-top));
+  left: 30px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  text-shadow: 0 1px 12px rgba(6, 6, 20, 0.6);
+}
+
+.lines {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(9vh, 54px);
+  height: 2.4em;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: 0 18px;
+  font-size: clamp(17px, 2.4vw, 27px);
+  font-style: italic;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(7px);
+  transition: opacity 1.9s ease, transform 1.9s ease;
+  text-shadow: 0 1px 22px rgba(6, 6, 22, 0.75);
+  will-change: opacity, transform;
+}
+
+.line.is-on {
+  opacity: 0.94;
+  transform: none;
+}
+
+.hint {
+  position: fixed;
+  right: 28px;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  opacity: 0.5;
+  transition: opacity 2.4s ease;
+}
+
+.hint.is-off { opacity: 0; }
+
+.fallback {
+  display: none;
+  position: fixed;
+  inset: 0;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.6;
+  background: linear-gradient(#1a1a3e 0%, #4a3560 55%, #d98a63 100%);
+}
+
+.no-webgl .fallback { display: grid; }
+.no-webgl #scene, .no-webgl #veil, .no-webgl .hint { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .line { transition-duration: 0.7s; transform: none; }
+}
+
+@media (max-width: 600px) {
+  .mark { left: 20px; top: 20px; letter-spacing: 0.24em; }
+  .hint { right: 16px; bottom: 14px; }
+}

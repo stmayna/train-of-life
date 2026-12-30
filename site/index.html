@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Train of Life</title>
+<meta name="description" content="A quiet evening train, going on. Life is a train; leave something kind beside the track.">
+<meta name="theme-color" content="#141327">
+<meta property="og:title" content="Train of Life">
+<meta property="og:description" content="A quiet evening train, going on.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene" role="img" aria-label="A small train crossing a dusk landscape, warm windows glowing, lanterns passing beside the track."></canvas>
+<div id="veil" aria-hidden="true"></div>
+
+<h1 class="mark">Train of Life</h1>
+
+<p class="lines" aria-live="polite">
+  <span class="line is-on">Life is a train.</span>
+  <span class="line">Someone boards.</span>
+  <span class="line">Someone gets off before we are ready.</span>
+  <span class="line">The train keeps going.</span>
+  <span class="line">Leave something kind beside the track.</span>
+</p>
+
+<p class="hint" id="hint">move your pointer to look around</p>
+
+<div class="fallback">
+  <p>This little world needs WebGL.<br>Try another browser, or turn hardware acceleration on.</p>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
