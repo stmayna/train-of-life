@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.train.mayden.id; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Train of Life</title>
 <meta name="description" content="A quiet evening train, going on. Life is a train; leave something kind beside the track.">
@@ -29,6 +29,20 @@
 </p>
 
 <p class="hint" id="hint">move your pointer to look around</p>
+
+<p class="leave"><button id="leave" class="leave-btn" type="button" hidden>leave a word</button></p>
+
+<div class="note" id="note" hidden>
+  <form class="note-card" id="note-form" autocomplete="off">
+    <label class="note-title" for="note-text">Leave something kind beside the track.</label>
+    <input class="note-input" id="note-text" name="text" type="text" maxlength="60" minlength="2" required placeholder="a few words for whoever passes next" enterkeyhint="done">
+    <div class="note-row">
+      <span class="note-msg" id="note-msg" role="status" aria-live="polite"></span>
+      <button class="note-cancel" type="button" id="note-cancel">not now</button>
+      <button class="note-send" type="submit">leave it</button>
+    </div>
+  </form>
+</div>
 
 <div class="fallback">
   <p>This little world needs WebGL.<br>Try another browser, or turn hardware acceleration on.</p>

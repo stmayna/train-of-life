@@ -1,0 +1,19 @@
+[Unit]
+Description=Train of Life — lantern words API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hermes/train-of-life/server
+ExecStart=/usr/bin/python3 /home/hermes/train-of-life/server/lantern.py
+Environment=TOL_PORT=8790
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/hermes/train-of-life/server/data
+
+[Install]
+WantedBy=default.target

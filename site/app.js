@@ -278,10 +278,12 @@
     /* ---------- lanterns & static glow sprites ---------- */
 
     const SPR = []; // {x,y,z, col:[r,g,b], size, wrap}
+    const LANTERNS = []; // where the words ride
 
     for (let i = 0; i < 8; i++) {
       const z = ZMIN + 6 + i * 14.4 + rnd() * 5;
       const x = -(3.7 + rnd() * 0.6);
+      LANTERNS.push({ x, z });
       box(x, 1.12, z, 0.15, 2.25, 0.15, C.post, { wrap: 1, side: 0.8 });
       box(x, 2.30, z, 0.30, 0.36, 0.30, C.lamp, { wrap: 1, em: 0.85 });
       box(x, 2.53, z, 0.42, 0.08, 0.42, C.post, { wrap: 1 });
@@ -604,6 +606,86 @@ void main() {
       lines[lineIx].classList.add('is-on');
     }, 7000);
 
+    /* ---------- words left on lanterns ---------- */
+
+    const API = (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:')
+      ? 'http://127.0.0.1:8790' : 'https://api.train.mayden.id';
+
+    const leaveBtn = document.getElementById('leave');
+    const note = document.getElementById('note');
+    const noteForm = document.getElementById('note-form');
+    const noteText = document.getElementById('note-text');
+    const noteMsg = document.getElementById('note-msg');
+    const noteCancel = document.getElementById('note-cancel');
+
+    let words = [];
+    const wordEls = LANTERNS.map(() => {
+      const el = document.createElement('div');
+      el.className = 'w';
+      document.body.appendChild(el);
+      return el;
+    });
+
+    function fetchWords() {
+      return fetch(API + '/words', { mode: 'cors', cache: 'no-store' })
+        .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(d => {
+          if (Array.isArray(d.words)) words = d.words.map(w => ({ t: String(w.t) }));
+          leaveBtn.hidden = false;
+        })
+        .catch(() => { /* the scene is complete without the word service */ });
+    }
+    fetchWords();
+
+    function openNote() {
+      note.hidden = false;
+      noteMsg.textContent = '';
+      setTimeout(() => noteText.focus(), 30);
+    }
+    function closeNote() {
+      note.hidden = true;
+      noteText.blur();
+    }
+    leaveBtn.addEventListener('click', openNote);
+    noteCancel.addEventListener('click', closeNote);
+    note.addEventListener('click', e => { if (e.target === note) closeNote(); });
+    window.addEventListener('keydown', e => { if (e.key === 'Escape' && !note.hidden) closeNote(); });
+    noteForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const text = noteText.value.trim();
+      if (text.length < 2) { noteMsg.textContent = 'a few more letters.'; return; }
+      noteMsg.textContent = 'leaving it...';
+      fetch(API + '/words', {
+        method: 'POST',
+        mode: 'cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      })
+        .then(r => r.json().catch(() => ({})).then(d => ({ ok: r.ok, status: r.status, d })))
+        .then(({ ok, status, d }) => {
+          if (ok) {
+            noteText.value = '';
+            noteMsg.textContent = 'left on a lantern.';
+            fetchWords();
+            setTimeout(closeNote, 900);
+          } else if (status === 429) {
+            noteMsg.textContent = 'one at a time — try again a little later.';
+          } else {
+            noteMsg.textContent = (d && d.error) || 'that did not take.';
+          }
+        })
+        .catch(() => { noteMsg.textContent = 'the track is quiet right now — try again soon.'; });
+    });
+
+    function projectPoint(x, y, z, m) {
+      const w4 = m[3] * x + m[7] * y + m[11] * z + m[15];
+      if (w4 <= 0.05) return null;
+      const cx = m[0] * x + m[4] * y + m[8] * z + m[12];
+      const cy = m[1] * x + m[5] * y + m[9] * z + m[13];
+      return [(cx / w4 * 0.5 + 0.5) * window.innerWidth, (1 - (cy / w4 * 0.5 + 0.5)) * window.innerHeight];
+    }
+    const sstep = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); });
     canvas.addEventListener('webglcontextrestored', () => location.reload());
 
@@ -639,6 +721,31 @@ void main() {
       const view = lookAt(eye, target, up);
       const proj = perspective(FOV, aspect, 0.1, 400);
       const vp = mul(proj, view);
+
+      // words ride on the lanterns: one at a time, while its lantern is 29 to 14.5 m out
+      if (words.length) {
+        for (let i = 0; i < LANTERNS.length; i++) {
+          const el = wordEls[i], L = LANTERNS[i];
+          const zw = ((L.z + scroll - ZMIN) % ZLEN + ZLEN) % ZLEN + ZMIN;
+          let a = 0, px = 0, py = 0;
+          if (zw > -29 && zw < -14.5) {
+            a = sstep(-29, -26.5, zw) * (1 - sstep(-17, -14.5, zw));
+            const lx = L.x + CURVE * (zw - ZREF) * (zw - ZREF);
+            const pt = projectPoint(lx, 2.78, zw, vp);
+            if (pt) { px = pt[0]; py = pt[1]; } else a = 0;
+            if (px < 40 || px > window.innerWidth - 40 || py < 40) a = 0;
+          }
+          if (a > 0.01) {
+            const wrap = Math.floor((L.z + scroll - ZMIN) / ZLEN);
+            const idx = ((wrap * LANTERNS.length + i) % words.length + words.length) % words.length;
+            if (el.dataset.i !== String(idx)) { el.dataset.i = idx; el.textContent = words[idx].t; }
+            el.style.opacity = a.toFixed(3);
+            el.style.transform = 'translate(' + Math.round(px) + 'px,' + Math.round(py) + 'px) translate(-50%,-100%)';
+          } else if (el.style.opacity !== '0') {
+            el.style.opacity = '0';
+          }
+        }
+      }
 
       gl.clearColor(FOG[0], FOG[1], FOG[2], 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
